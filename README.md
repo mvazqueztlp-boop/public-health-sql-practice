@@ -15,3 +15,9 @@ A SQL Server (T-SQL) portfolio repository analyzing synthetic public health prog
 - Filtering, grouping, and sorting (`WHERE`, `GROUP BY`, `ORDER BY`)
 - Multi-table joins & data-quality gap checks (`LEFT JOIN`, `IS NULL`, `NULLIF`)
 - Conditional aggregation & Common Table Expressions (`CASE WHEN`, `COUNT`, `SUM`, `AVG`, `CAST`, `WITH`)
+
+## Key Takeaways (Operational & Data-Quality Lens)
+- **Follow-Up & Referral Blind Spots:** Left-joining visits and care episodes to follow-up records surfaces unlinked or missing follow-ups (`IS NULL`) early—helping program teams catch care-linkage gaps before reporting deadlines.
+- **No-Show & Drop-Off Concentration:** Breaking down completion and no-show rates by borough and program track highlights where scheduling friction or outreach barriers cluster so teams can target fixes where they matter most.
+- **Follow-Up Timeliness:** Comparing average days to follow-up alongside completion rates flags whether referrals happen fast enough to support engagement and retention.
+- **Temporal Trend Tracking:** Using `ROW_NUMBER()` and `LAG()` sequences borough visit dates chronologically and shows day-to-day changes on synthetic data, creating a clear pattern for longitudinal KPI tracking.
