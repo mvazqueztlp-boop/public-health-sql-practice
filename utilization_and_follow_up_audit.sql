@@ -80,3 +80,27 @@ SELECT
     CAST(AvgDaysToFollowUp AS DECIMAL(5,1)) AS AvgDaysToFollowUp
 FROM VisitSummary
 ORDER BY NoShowPct DESC, TotalScheduledVisits DESC;
+-- 3. Window function trend & sequence check within each Borough (100% Synthetic Data)
+WITH DailyBoroughVisits AS (
+    SELECT 
+        v.Borough,
+        v.VisitDate,
+        COUNT(*) AS ScheduledVisits,
+        SUM(CASE WHEN v.Status = 'Completed' THEN 1 ELSE 0 END) AS CompletedVisits,
+        AVG(CAST(r.DaysToFollowUp AS FLOAT)) AS AvgDaysToFollowUp
+    FROM dbo.ServiceVisits v
+    LEFT JOIN dbo.CareReferrals r
+        ON v.VisitID = r.VisitID
+    GROUP BY v.Borough, v.VisitDate
+)
+SELECT 
+    Borough,
+    VisitDate,
+    ROW_NUMBER() OVER (PARTITION BY Borough ORDER BY VisitDate ASC) AS BoroughVisitSeq,
+    ScheduledVisits,
+    CompletedVisits,
+    LAG(CompletedVisits) OVER (PARTITION BY Borough ORDER BY VisitDate ASC) AS PrevCompletedVisits,
+    CompletedVisits - LAG(CompletedVisits) OVER (PARTITION BY Borough ORDER BY VisitDate ASC) AS CompletedDeltaVsPrev,
+    CAST(AvgDaysToFollowUp AS DECIMAL(5,1)) AS AvgDaysToFollowUp
+FROM DailyBoroughVisits
+ORDER BY Borough, VisitDate;
